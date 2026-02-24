@@ -1,0 +1,50 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: react-ingress
+  namespace: react-ns
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"  # HTTP bhi allow
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - luckytechacademy.in
+    - portal.luckytechacademy.in
+    secretName: react-tls-secret
+
+  rules:
+  # Domain: luckytechacademy.in
+  - host: luckytechacademy.in
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: react-service
+            port:
+              number: 80
+
+  # Domain: portal.luckytechacademy.in
+  - host: portal.luckytechacademy.in
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: admin-service
+            port:
+              number: 80
+
+  # IP access (no host)
+  - http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: react-service   # IP par root request react-service show karega
+            port:
+              number: 80
